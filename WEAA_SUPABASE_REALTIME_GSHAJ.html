@@ -1,0 +1,1611 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOXXESS — один сайт</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial, sans-serif;background:#f4f6fb;color:#111}
+header{background:#fff;border-bottom:6px solid #e30613;box-shadow:0 4px 18px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.top{max-width:1500px;margin:auto;padding:16px 18px}
+h1{margin:0 0 10px;font-size:26px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid #ddd;background:#fff;color:#111;border-radius:12px;padding:11px 14px;font-weight:800;cursor:pointer}
+.tab.active{background:#e30613;color:#fff;border-color:#e30613}
+.wrap{max-width:1500px;margin:auto;padding:14px}
+.panel{display:none}
+.panel.active{display:block}
+.frame{width:100%;height:calc(100vh - 125px);min-height:720px;border:0;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.note{background:#fff;border:1px solid #ddd;border-radius:14px;padding:10px 14px;margin-bottom:12px;color:#555;font-size:14px}
+@media(max-width:700px){.frame{height:calc(100vh - 160px);min-height:650px}h1{font-size:22px}}
+@media print{header,.note{display:none!important}.wrap{padding:0;max-width:none}.panel{display:block}.panel:not(.active){display:none!important}.frame{height:100vh;border:0;box-shadow:none;border-radius:0}}
+</style>
+</head>
+<body>
+<style>
+#loginScreen{position:fixed;inset:0;background:#f4f6fb;display:flex;align-items:center;justify-content:center;z-index:99999}
+#loginBox{background:#fff;padding:30px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.15);width:320px;text-align:center}
+#loginBox input{width:100%;padding:12px;margin:12px 0;border:1px solid #ccc;border-radius:8px}
+#loginBox button{width:100%;padding:12px;border:0;border-radius:8px;background:#009640;color:#fff;font-weight:bold}
+#siteContent{display:none}
+</style>
+<div id="loginScreen">
+<div id="loginBox">
+<h2>Přihlášení</h2>
+<input type="password" id="pw" placeholder="Zadejte heslo">
+<button onclick="checkLogin()">Přihlásit</button>
+</div>
+</div>
+<div id="siteContent">
+
+<header>
+  <div class="top">
+    <div class="tabs">
+      <button class="tab active" data-target="qr">QR коди 4×4</button>
+      <button class="tab" data-target="roz">Розподіл людей</button>
+      <button class="tab" data-target="atoss">ATOSS vs DOCHÁZKA</button>
+      <button class="tab" data-target="calendar">Календар відпусток</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="note">Вибери потрібний розділ зверху. Усі три сайти обʼєднані в одному HTML-файлі. Kalendář a historie rozdělení jsou online přes Supabase Realtime.</div>
+  <div id="onlineBox" class="note" style="border-left:6px solid #e30613;font-weight:800">
+    Supabase: <span id="onlineStatus">kontroluji...</span>
+    <button type="button" id="onlineTestBtn" style="margin-left:10px;padding:8px 12px;border-radius:8px;border:0;background:#009640;color:white;font-weight:900;cursor:pointer">Test online</button>
+    <span id="onlineLast" style="margin-left:10px;color:#555;font-weight:700"></span>
+  </div>
+  <section id="qr" class="panel active"><iframe class="frame" title="QR коди" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;uk&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;LOXXESS QR Generator 4x4&lt;/title&gt;
+&lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js&quot;&gt;&lt;/script&gt;
+
+&lt;style&gt;
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+font-family:Arial,sans-serif
+}
+
+body{
+min-height:100vh;
+background:linear-gradient(135deg,#f4f6fb,#e8ecf7);
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px
+}
+
+.card{
+width:100%;
+max-width:760px;
+background:white;
+border-radius:24px;
+padding:28px;
+box-shadow:0 20px 45px rgba(0,0,0,.12);
+border-top:8px solid #e30613
+}
+
+h1{
+text-align:center;
+margin-bottom:10px;
+font-size:30px;
+color:#111827
+}
+
+.subtitle{
+text-align:center;
+color:#6b7280;
+margin-bottom:24px;
+line-height:1.45
+}
+
+label{
+display:block;
+font-weight:700;
+margin-bottom:8px;
+color:#111827
+}
+
+textarea,select{
+width:100%;
+padding:14px;
+border:1px solid #d1d5db;
+border-radius:14px;
+font-size:16px;
+margin-bottom:14px
+}
+
+textarea{
+min-height:150px;
+resize:vertical
+}
+
+textarea:focus,select:focus{
+outline:none;
+border-color:#e30613;
+box-shadow:0 0 0 3px rgba(227,6,19,.15)
+}
+
+button,.download{
+width:100%;
+padding:14px;
+border:0;
+border-radius:14px;
+font-size:16px;
+font-weight:700;
+text-align:center;
+cursor:pointer
+}
+
+button{
+background:#e30613;
+color:white;
+margin-bottom:12px
+}
+
+button:hover{
+background:#b90510
+}
+
+.print-btn{
+background:#2563eb;
+color:white;
+display:none
+}
+
+.clear-btn{
+background:#6b7280;
+color:white
+}
+
+.preview-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+gap:14px;
+margin-top:20px
+}
+
+.preview-card{
+border:1px solid #e5e7eb;
+border-radius:16px;
+padding:12px;
+text-align:center;
+background:#fafafa
+}
+
+.preview-logo{
+font-weight:900;
+color:#e30613;
+letter-spacing:2px;
+margin-bottom:8px
+}
+
+.preview-code{
+font-size:13px;
+font-weight:700;
+color:#374151;
+word-break:break-word;
+margin-top:8px
+}
+
+.preview-we{
+font-weight:900;
+letter-spacing:3px;
+margin-top:6px
+}
+
+.note{
+background:#f9fafb;
+border:1px solid #e5e7eb;
+border-radius:16px;
+padding:14px;
+margin-top:18px;
+font-size:14px;
+line-height:1.45;
+color:#6b7280
+}
+
+.error{
+display:none;
+color:#dc2626;
+text-align:center;
+font-weight:700;
+margin-bottom:12px
+}
+
+.count{
+font-weight:700;
+color:#16a34a;
+margin-bottom:12px;
+display:none
+}
+
+#printArea{
+display:none
+}
+
+@media(max-width:520px){
+.card{padding:22px}
+h1{font-size:26px}
+}
+
+@media print{
+
+@page{
+size:auto;
+margin:8mm;
+}
+
+body{
+background:white;
+padding:0;
+display:block
+}
+
+body *{
+visibility:hidden
+}
+
+#printArea,
+#printArea *{
+visibility:visible
+}
+
+#printArea{
+display:grid !important;
+position:absolute;
+left:0;
+top:0;
+width:100%;
+grid-template-columns:repeat(auto-fill,4cm);
+gap:0;
+align-items:start;
+justify-content:start
+}
+
+.print-label{
+width:4cm;
+height:4cm;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:flex-start;
+padding:1.5mm 1.5mm 1mm 1.5mm;
+text-align:center;
+page-break-inside:avoid;
+break-inside:avoid;
+overflow:hidden;
+border:0.25mm solid #999;
+}
+
+.print-logo{
+font-size:10pt;
+font-weight:900;
+color:black;
+line-height:1;
+height:4mm;
+margin-bottom:1mm;
+white-space:nowrap;
+}
+
+.print-qr{
+width:2.45cm;
+height:2.45cm;
+display:block;
+}
+
+.print-code{
+font-size:7pt;
+font-weight:700;
+line-height:1.05;
+height:6mm;
+max-width:3.6cm;
+overflow:hidden;
+word-break:break-all;
+margin-top:1mm;
+}
+
+.print-we{
+font-size:10pt;
+font-weight:900;
+line-height:1;
+height:4mm;
+margin-top:.5mm;
+white-space:nowrap;
+}
+
+}
+&lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+&lt;main class=&quot;card&quot;&gt;
+
+&lt;h1&gt;LOXXESS QR Generator&lt;/h1&gt;
+
+&lt;p class=&quot;subtitle&quot;&gt;
+Створення багатьох QR-кодів і друк кожного у форматі 4×4 см.
+&lt;/p&gt;
+
+&lt;label for=&quot;codes&quot;&gt;Коди / логіни&lt;/label&gt;
+&lt;textarea id=&quot;codes&quot; placeholder=&quot;Встав кожен код з нового рядка, наприклад:
+WE001
+WE002
+WE003&quot;&gt;&lt;/textarea&gt;
+
+&lt;label for=&quot;qrSize&quot;&gt;Розмір QR у попередньому перегляді&lt;/label&gt;
+&lt;select id=&quot;qrSize&quot;&gt;
+&lt;option value=&quot;120&quot;&gt;Малий&lt;/option&gt;
+&lt;option value=&quot;150&quot; selected&gt;Середній&lt;/option&gt;
+&lt;option value=&quot;180&quot;&gt;Великий&lt;/option&gt;
+&lt;/select&gt;
+
+&lt;p id=&quot;error&quot; class=&quot;error&quot;&gt;Введи хоча б один код.&lt;/p&gt;
+&lt;p id=&quot;count&quot; class=&quot;count&quot;&gt;&lt;/p&gt;
+
+&lt;button onclick=&quot;generateAll()&quot;&gt;Створити QR-коди&lt;/button&gt;
+&lt;button id=&quot;printBtn&quot; class=&quot;print-btn&quot; onclick=&quot;printQRs()&quot;&gt;Роздрукувати всі 4×4 см&lt;/button&gt;
+&lt;button class=&quot;clear-btn&quot; onclick=&quot;clearAll()&quot;&gt;Очистити&lt;/button&gt;
+
+&lt;div id=&quot;previewGrid&quot; class=&quot;preview-grid&quot;&gt;&lt;/div&gt;
+
+&lt;div class=&quot;note&quot;&gt;
+&lt;b&gt;Як вводити:&lt;/b&gt;&lt;br&gt;
+Кожен QR-код — з нового рядка.&lt;br&gt;&lt;br&gt;
+&lt;b&gt;Друк:&lt;/b&gt;&lt;br&gt;
+Кожна етикетка має розмір 4×4 см. При друку буде тонка сітка/рамка, щоб потім було зручно вирізати.
+&lt;/div&gt;
+
+&lt;/main&gt;
+
+&lt;div id=&quot;printArea&quot;&gt;&lt;/div&gt;
+
+&lt;script&gt;
+
+const codesInput = document.getElementById(&#x27;codes&#x27;);
+const previewGrid = document.getElementById(&#x27;previewGrid&#x27;);
+const printArea = document.getElementById(&#x27;printArea&#x27;);
+const printBtn = document.getElementById(&#x27;printBtn&#x27;);
+const error = document.getElementById(&#x27;error&#x27;);
+const count = document.getElementById(&#x27;count&#x27;);
+
+let generatedCodes = [];
+
+function parseCodes(){
+return codesInput.value
+.split(/\r?\n/)
+.map(code =&gt; code.trim())
+.filter(code =&gt; code.length &gt; 0);
+}
+
+function generateAll(){
+
+const codes = parseCodes();
+const previewSize = Number(document.getElementById(&#x27;qrSize&#x27;).value);
+
+if(codes.length === 0){
+error.style.display = &#x27;block&#x27;;
+count.style.display = &#x27;none&#x27;;
+printBtn.style.display = &#x27;none&#x27;;
+previewGrid.innerHTML = &#x27;&#x27;;
+printArea.innerHTML = &#x27;&#x27;;
+return;
+}
+
+error.style.display = &#x27;none&#x27;;
+generatedCodes = codes;
+
+previewGrid.innerHTML = &#x27;&#x27;;
+printArea.innerHTML = &#x27;&#x27;;
+
+count.textContent = &#x27;Створено QR-кодів: &#x27; + codes.length;
+count.style.display = &#x27;block&#x27;;
+
+codes.forEach((code, index) =&gt; {
+createPreviewQR(code, previewSize, index);
+createPrintQR(code, index);
+});
+
+printBtn.style.display = &#x27;block&#x27;;
+
+}
+
+function createPreviewQR(code, size, index){
+
+const card = document.createElement(&#x27;div&#x27;);
+card.className = &#x27;preview-card&#x27;;
+
+const logo = document.createElement(&#x27;div&#x27;);
+logo.className = &#x27;preview-logo&#x27;;
+logo.textContent = &#x27;LOXXESS&#x27;;
+
+const qrDiv = document.createElement(&#x27;div&#x27;);
+qrDiv.id = &#x27;previewQR_&#x27; + index;
+qrDiv.style.display = &#x27;flex&#x27;;
+qrDiv.style.justifyContent = &#x27;center&#x27;;
+
+const codeText = document.createElement(&#x27;div&#x27;);
+codeText.className = &#x27;preview-code&#x27;;
+codeText.textContent = code;
+
+const we = document.createElement(&#x27;div&#x27;);
+we.className = &#x27;preview-we&#x27;;
+we.textContent = &#x27;WE&#x27;;
+
+card.appendChild(logo);
+card.appendChild(qrDiv);
+card.appendChild(codeText);
+card.appendChild(we);
+
+previewGrid.appendChild(card);
+
+new QRCode(qrDiv,{
+text:code,
+width:size,
+height:size,
+colorDark:&#x27;#111827&#x27;,
+colorLight:&#x27;#ffffff&#x27;,
+correctLevel:QRCode.CorrectLevel.H
+});
+
+}
+
+function createPrintQR(code, index){
+
+const label = document.createElement(&#x27;div&#x27;);
+label.className = &#x27;print-label&#x27;;
+
+const logo = document.createElement(&#x27;div&#x27;);
+logo.className = &#x27;print-logo&#x27;;
+logo.textContent = &#x27;LOXXESS&#x27;;
+
+const qrHolder = document.createElement(&#x27;div&#x27;);
+qrHolder.id = &#x27;printQR_&#x27; + index;
+
+const codeText = document.createElement(&#x27;div&#x27;);
+codeText.className = &#x27;print-code&#x27;;
+codeText.textContent = code;
+
+const we = document.createElement(&#x27;div&#x27;);
+we.className = &#x27;print-we&#x27;;
+we.textContent = &#x27;WE&#x27;;
+
+label.appendChild(logo);
+label.appendChild(qrHolder);
+label.appendChild(codeText);
+label.appendChild(we);
+
+printArea.appendChild(label);
+
+new QRCode(qrHolder,{
+text:code,
+width:180,
+height:180,
+colorDark:&#x27;#000000&#x27;,
+colorLight:&#x27;#ffffff&#x27;,
+correctLevel:QRCode.CorrectLevel.H
+});
+
+setTimeout(() =&gt; {
+const canvas = qrHolder.querySelector(&#x27;canvas&#x27;);
+if(canvas){
+const img = document.createElement(&#x27;img&#x27;);
+img.className = &#x27;print-qr&#x27;;
+img.src = canvas.toDataURL(&#x27;image/png&#x27;);
+qrHolder.innerHTML = &#x27;&#x27;;
+qrHolder.appendChild(img);
+}
+},100);
+
+}
+
+function printQRs(){
+
+if(generatedCodes.length === 0){
+alert(&#x27;Спочатку створи QR-коди.&#x27;);
+return;
+}
+
+setTimeout(() =&gt; {
+window.print();
+},300);
+
+}
+
+function clearAll(){
+codesInput.value = &#x27;&#x27;;
+previewGrid.innerHTML = &#x27;&#x27;;
+printArea.innerHTML = &#x27;&#x27;;
+count.style.display = &#x27;none&#x27;;
+error.style.display = &#x27;none&#x27;;
+printBtn.style.display = &#x27;none&#x27;;
+generatedCodes = [];
+}
+
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe></section>
+  <section id="roz" class="panel"><iframe class="frame" title="Розподіл людей" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;uk&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot; /&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+&lt;title&gt;Автоматичний розподіл людей&lt;/title&gt;
+&lt;script src=&quot;https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2&quot;&gt;&lt;/script&gt;
+&lt;style&gt;
+  *{box-sizing:border-box}
+  body{font-family:Arial, sans-serif;background:#f5f7fa;margin:0;color:#111}
+  header{background:#009640;color:#fff;padding:16px 24px;border-bottom:6px solid #006b2d}
+  h1{margin:0;font-size:24px} h2{margin:14px 0 8px;font-size:18px}
+  .wrap{padding:18px;max-width:1600px;margin:auto}
+  textarea{width:100%;min-height:210px;border:1px solid #bbb;border-radius:10px;padding:10px;font-family:Consolas,monospace;font-size:14px;background:white}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;align-items:center}
+  button{background:#009640;color:#fff;border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer}
+  button.secondary{background:#333} button.light{background:#fff;color:#111;border:1px solid #aaa}
+  input[type=text], input[type=date], select{border:1px solid #aaa;border-radius:8px;padding:10px;font-size:16px;font-weight:700;min-width:160px;background:#fff}
+  .hint{background:#fff8d8;border-left:5px solid #f0c400;padding:10px;border-radius:8px;margin:10px 0;font-size:14px;line-height:1.45}
+  .sheet{background:#fff;border:1px solid #222;overflow:auto}
+  table.plan{border-collapse:collapse;width:100%;table-layout:fixed;background:#fff}
+  .plan th,.plan td{border:1px solid #222;text-align:center;font-weight:700;height:30px;padding:4px 6px;vertical-align:middle;font-size:16px}
+  .plan th{background:#00a651;color:#fff200;font-size:18px;height:34px}
+  .nr{width:34px;background:#d9edf7!important;color:#111!important}
+  .lawOdd{background:#cdeffa !important}.lawEven{background:#f8dfd2 !important}
+  .section{background:#00a651!important;color:#fff200!important;text-transform:uppercase;font-weight:900}
+  .blank{background:#fff!important;color:#fff}
+  .titleLine{text-align:center;font-size:42px;font-weight:900;margin:10px 0 8px;text-transform:uppercase;letter-spacing:1px}
+  [contenteditable=&quot;true&quot;]{outline:2px solid transparent}
+  [contenteditable=&quot;true&quot;]:focus{outline:2px solid #ff9800;background:#fff7d6!important}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{background:#fff;border-radius:10px;padding:12px;border:1px solid #ddd}
+  .mini{border-collapse:collapse;width:100%;background:#fff}.mini td,.mini th{border:1px solid #ccc;padding:6px;text-align:left}.mini th{background:#009640;color:#ffeb00}
+  .missing{color:#b00020;font-weight:700}
+  .historyItem{background:#fff;border:1px solid #ccc;border-radius:8px;padding:8px;margin:8px 0}
+  .historyTitle{font-weight:900;color:#006b2d;margin-bottom:6px}
+  .historyText{white-space:pre-wrap;font-family:Consolas,monospace;font-size:12px;max-height:420px;overflow:auto;background:#f7f7f7;padding:8px;border-radius:6px}
+
+  @media(max-width:950px){.two{grid-template-columns:1fr}.wrap{padding:10px}.sheet{overflow:auto}.plan{min-width:1150px}}
+  @page{size:A4 landscape;margin:7mm}
+  @media print{
+    *{
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+    .noPrint,header{display:none!important}
+    body{background:white}
+    .wrap{max-width:none;padding:0}
+    .titleLine{font-size:22px;margin:0 0 4px}
+    .sheet{border:0;overflow:visible}
+    table.plan{width:100%;font-size:13px;page-break-inside:avoid}
+    .plan th,.plan td{height:20px;padding:1px 2px}
+    .plan th{height:28px;font-size:14px}
+    .nr{width:24px}
+  }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;&lt;h1&gt;Автоматичний розподіл людей по змінах&lt;/h1&gt;&lt;/header&gt;
+&lt;div class=&quot;wrap&quot;&gt;
+  &lt;div class=&quot;noPrint&quot;&gt;
+    &lt;div class=&quot;hint&quot;&gt;
+      Встав список з Excel у 2 стовпчиках: &lt;b&gt;Імʼя&lt;/b&gt; + &lt;b&gt;відділення&lt;/b&gt;.&lt;br&gt;
+      Правила: &lt;b&gt;LAWA/KOSMETIKA/UNPACK/UMPACK&lt;/b&gt; можна ставити у &lt;b&gt;LAWY&lt;/b&gt;, &lt;b&gt;PŘEBAL/KOSMETIKA&lt;/b&gt; та &lt;b&gt;PBB/KITEX&lt;/b&gt;. &lt;b&gt;IP&lt;/b&gt; тільки в IP. &lt;b&gt;VAS&lt;/b&gt; тільки у VASWE. &lt;b&gt;LÄUFER/LAUFER&lt;/b&gt; у GSL максимум 1, решта у LAUFER. &lt;b&gt;RT-...&lt;/b&gt; автоматично розподіляються: VYKLÁDKA max 3, ZASKLADNĚNÍ max 3, UML max 3, STAMMDATA max 1, BALENÍ max 1, PALETY max 1.
+    &lt;/div&gt;
+    &lt;h2&gt;1) Встав список людей&lt;/h2&gt;
+    &lt;textarea id=&quot;input&quot; placeholder=&quot;DRUSCA VASILE&amp;#9;RT-EinL&amp;#10;PICHUHIN DENYS&amp;#9;RT-UML&amp;#10;BILYK MARYNA&amp;#9;IP&amp;#10;KRYVORUCHKO SVITLANA&amp;#9;Kitex&amp;#10;PANTUNINA OLENA&amp;#9;Kosmetika&amp;#10;PAVLOV DMYTRO&amp;#9;LÄUFER&amp;#10;SEMIENKO DIANA&amp;#9;VAS&amp;#10;AZIZOVA OLENA&amp;#9;LAWA&quot;&gt;&lt;/textarea&gt;
+    &lt;div class=&quot;controls&quot;&gt;
+      &lt;label&gt;&lt;b&gt;Směna:&lt;/b&gt;
+        &lt;select id=&quot;shiftType&quot; onchange=&quot;updateTitle(); updateBreaks()&quot;&gt;
+          &lt;option value=&quot;RANNÍ&quot;&gt;RANNÍ&lt;/option&gt;
+          &lt;option value=&quot;ODPOLEDNÍ&quot;&gt;ODPOLEDNÍ&lt;/option&gt;
+          &lt;option value=&quot;NOČNÍ&quot; selected&gt;NOČNÍ&lt;/option&gt;
+          &lt;option value=&quot;SOBOTA&quot;&gt;SOBOTA&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/label&gt;
+      &lt;label&gt;&lt;b&gt;Od:&lt;/b&gt; &lt;input id=&quot;dateFrom&quot; type=&quot;date&quot; onchange=&quot;updateTitle()&quot;&gt;&lt;/label&gt;
+      &lt;label&gt;&lt;b&gt;Do:&lt;/b&gt; &lt;input id=&quot;dateTo&quot; type=&quot;date&quot; onchange=&quot;updateTitle()&quot;&gt;&lt;/label&gt;
+      &lt;button class=&quot;light&quot; onclick=&quot;setOneDay()&quot;&gt;Один день&lt;/button&gt;
+      &lt;button onclick=&quot;distribute()&quot;&gt;Розподілити автоматично&lt;/button&gt;
+      &lt;button class=&quot;secondary&quot; onclick=&quot;window.print()&quot;&gt;Друк A4 на ширину / кольорово&lt;/button&gt;
+      &lt;button class=&quot;light&quot; onclick=&quot;saveManualHistory()&quot;&gt;Зберегти ручні зміни в історію&lt;/button&gt;
+      &lt;button class=&quot;light&quot; onclick=&quot;clearAll()&quot;&gt;Очистити&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div id=&quot;title&quot; class=&quot;titleLine&quot; contenteditable=&quot;true&quot;&gt;NOČNÍ&lt;/div&gt;
+  &lt;div id=&quot;pauseInfo&quot; style=&quot;text-align:center;font-weight:800;font-size:20px;margin-bottom:8px;letter-spacing:0.5px&quot;&gt;
+    &lt;span style=&quot;display:inline-block;background:#cdeffa;padding:8px 18px;border-radius:10px;margin-right:12px;border:1px solid #8fcde8&quot;&gt;
+      &lt;b&gt;Pauza 1:&lt;/b&gt; 1:30
+    &lt;/span&gt;
+    &lt;span style=&quot;display:inline-block;background:#f8dfd2;padding:8px 18px;border-radius:10px;border:1px solid #d9b6a3&quot;&gt;
+      &lt;b&gt;Pauza 2:&lt;/b&gt; 2:15
+    &lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;sheet&quot;&gt;&lt;table class=&quot;plan&quot; id=&quot;plan&quot;&gt;&lt;/table&gt;&lt;/div&gt;
+
+  &lt;div class=&quot;two noPrint&quot; style=&quot;margin-top:16px&quot;&gt;
+    &lt;div class=&quot;box&quot;&gt;&lt;h2&gt;Нерозподілені / інші&lt;/h2&gt;&lt;table class=&quot;mini&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Імʼя&lt;/th&gt;&lt;th&gt;Відділення&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;unassigned&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+    &lt;div class=&quot;box&quot;&gt;
+      &lt;h2&gt;Підсумок&lt;/h2&gt;
+      &lt;div id=&quot;summary&quot;&gt;&lt;/div&gt;
+      &lt;div style=&quot;margin-top:12px&quot;&gt;
+        &lt;button class=&quot;light&quot; onclick=&quot;showHistory()&quot;&gt;Показати історію&lt;/button&gt;
+        &lt;button class=&quot;light&quot; onclick=&quot;clearHistory()&quot;&gt;Очистити історію&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;historyBox&quot; style=&quot;margin-top:10px&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+const SUPABASE_URL='https://gshajnnrdfyjtauvfwxv.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_NJHSHwbIW2HnKlyzPOdQWA_cEbkSDxP';
+const supabaseClient=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+async function cloudAddHistory(record){try{if(supabaseClient){await supabaseClient.from('rozdel_history').insert({title:record.title,record:record});}}catch(e){console.warn('Supabase history:',e)}}
+async function cloudLoadHistory(){try{if(!supabaseClient)return null;const {data,error}=await supabaseClient.from('rozdel_history').select('*').order('created_at',{ascending:false}).limit(100);if(error)return null;return (data||[]).map(x=&gt;x.record);}catch(e){return null}}
+async function cloudClearHistory(){try{if(supabaseClient){await supabaseClient.from('rozdel_history').delete().neq('id',0);}}catch(e){console.warn(e)}}
+function subscribeRozdelHistory(){try{if(!supabaseClient)return;supabaseClient.channel('rozdel_live_changes').on('postgres_changes',{event:'*',schema:'public',table:'rozdel_history'},()=&gt;{const box=document.getElementById('historyBox'); if(box &amp;&amp; box.innerHTML.trim()) showHistory();}).subscribe();}catch(e){}}
+const lawRows=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33];
+const limits={ lawy:32, pbb:10, prebal:3, ip:999, vaswe:1, gsl:1, laufer:999, vykladka:3, zaskladneni:3, uml:3, stamdata:1, baleni:1, palety:1 };
+function formatDateCZ(value){
+  if(!value) return &#x27;&#x27;;
+  const parts=value.split(&#x27;-&#x27;);
+  return Number(parts[2])+&#x27;.&#x27;+Number(parts[1])+&#x27;.&#x27;;
+}
+function updateTitle(){
+  const shift=document.getElementById(&#x27;shiftType&#x27;) ? document.getElementById(&#x27;shiftType&#x27;).value : &#x27;NOČNÍ&#x27;;
+  const from=document.getElementById(&#x27;dateFrom&#x27;) ? document.getElementById(&#x27;dateFrom&#x27;).value : &#x27;&#x27;;
+  const to=document.getElementById(&#x27;dateTo&#x27;) ? document.getElementById(&#x27;dateTo&#x27;).value : &#x27;&#x27;;
+  let text=shift;
+  if(from &amp;&amp; to &amp;&amp; from!==to){
+    text += &#x27; &#x27; + formatDateCZ(from) + &#x27; - &#x27; + formatDateCZ(to);
+  }else if(from){
+    text += &#x27; &#x27; + formatDateCZ(from);
+  }else if(to){
+    text += &#x27; &#x27; + formatDateCZ(to);
+  }
+  document.getElementById(&#x27;title&#x27;).textContent=text;
+}
+
+function updateBreaks(){
+  const shift=document.getElementById(&#x27;shiftType&#x27;) ? document.getElementById(&#x27;shiftType&#x27;).value : &#x27;&#x27;;
+  let first=&#x27;-&#x27;;
+  let second=&#x27;-&#x27;;
+
+  if(shift===&#x27;NOČNÍ&#x27;){
+    first=&#x27;1:30&#x27;;
+    second=&#x27;2:15&#x27;;
+  }else if(shift===&#x27;RANNÍ&#x27;){
+    first=&#x27;9:30&#x27;;
+    second=&#x27;10:15&#x27;;
+  }else if(shift===&#x27;ODPOLEDNÍ&#x27;){
+    first=&#x27;17:45&#x27;;
+    second=&#x27;18:30&#x27;;
+  }
+
+  const el=document.getElementById(&#x27;pauseInfo&#x27;);
+  if(el){
+    el.innerHTML=
+      &#x27;&lt;span style=&quot;display:inline-block;background:#cdeffa;padding:8px 18px;border-radius:10px;margin-right:12px;border:1px solid #8fcde8&quot;&gt;&#x27;+
+      &#x27;&lt;b&gt;Pauza 1:&lt;/b&gt; &#x27;+first+
+      &#x27;&lt;/span&gt;&#x27;+
+      &#x27;&lt;span style=&quot;display:inline-block;background:#f8dfd2;padding:8px 18px;border-radius:10px;border:1px solid #d9b6a3&quot;&gt;&#x27;+
+      &#x27;&lt;b&gt;Pauza 2:&lt;/b&gt; &#x27;+second+
+      &#x27;&lt;/span&gt;&#x27;;
+  }
+}
+
+function setOneDay(){
+  const from=document.getElementById(&#x27;dateFrom&#x27;).value;
+  if(from){
+    document.getElementById(&#x27;dateTo&#x27;).value=from;
+  }
+  updateTitle();
+}
+function norm(s){return (s||&#x27;&#x27;).toUpperCase().normalize(&#x27;NFD&#x27;).replace(/[\u0300-\u036f]/g,&#x27;&#x27;).replace(/Ä/g,&#x27;A&#x27;).replace(/[.,;:]/g,&#x27;&#x27;).trim()}
+function cleanName(s){return (s||&#x27;&#x27;).replace(/^\s*[A-Z]{2,}\s*\d+\s*,?\s*/i,&#x27;&#x27;).trim().toUpperCase()}
+function parseInput(){
+  return document.getElementById(&#x27;input&#x27;).value.split(/\n+/).map(line=&gt;{
+    let original=line.trim(); if(!original) return null;
+    let parts=original.split(/\t| {2,}|;/).map(x=&gt;x.trim()).filter(Boolean);
+    if(parts.length&lt;2){
+      const m=original.match(/^(.+?)\s+(LAWA|IP|KITEX|KOSMETIKA|UNPACK|LÄUFER|LAUFER|RT[- ]?[A-Z]+|VAS|VASWE)$/i);
+      if(m) parts=[m[1],m[2]];
+    }
+    return parts.length&gt;=2?{name:cleanName(parts[0]), dept:parts.slice(1).join(&#x27; &#x27;).toUpperCase()}:null;
+  }).filter(Boolean);
+}
+function shuffleArray(arr){
+  for(let i=arr.length-1;i&gt;0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function take(pool, test, n){
+  const out=[];
+  for(let i=0;i&lt;pool.length &amp;&amp; out.length&lt;n;){
+    if(test(pool[i])) out.push(pool.splice(i,1)[0]); else i++;
+  }
+  return out;
+}
+const isLawaGroup=p=&gt;[&#x27;LAWA&#x27;,&#x27;KOSMETIKA&#x27;,&#x27;KITEX&#x27;,&#x27;UNPACK&#x27;,&#x27;UMPACK&#x27;].includes(norm(p.dept));
+const isIP=p=&gt;norm(p.dept)===&#x27;IP&#x27;;
+const isVAS=p=&gt;[&#x27;VAS&#x27;,&#x27;VASWE&#x27;].includes(norm(p.dept));
+const isLaufer=p=&gt;[&#x27;LAUFER&#x27;,&#x27;LÄUFER&#x27;].includes(norm(p.dept));
+const isRT=p=&gt;norm(p.dept).startsWith(&#x27;RT&#x27;);
+function distribute(){
+  let people=parseInput();
+  let pool=shuffleArray([...people]);
+  let data={};
+
+  // IP всі в IP
+  data.ip=take(pool,isIP,limits.ip);
+
+  // VAS / GSL / LAUFER
+  data.vaswe=take(pool,isVAS,limits.vaswe);
+  data.gsl=take(pool,isLaufer,1);
+  data.laufer=take(pool,isLaufer,999);
+
+  // RT працівники — тільки у ці секції, з правильними лімітами
+  let rtPeople=take(pool,isRT,999);
+  data.vykladka=rtPeople.splice(0,3);
+  data.zaskladneni=rtPeople.splice(0,3);
+  data.uml=rtPeople.splice(0,3);
+  data.stamdata=rtPeople.splice(0,1);
+  data.baleni=rtPeople.splice(0,1);
+  data.palety=rtPeople.splice(0,1);
+
+  // Якщо RT більше ніж місць — вони залишаються в нерозподілених
+  pool=pool.concat(rtPeople);
+
+  // LAWA / KOSMETIKA / KITEX / UNPACK / UMPACK
+  data.lawy=take(pool,isLawaGroup,limits.lawy);
+  data.prebal=take(pool,isLawaGroup,3);
+  data.pbb=take(pool,isLawaGroup,limits.pbb);
+
+  render(data,pool,people.length);
+  saveHistory(data,pool,people.length);
+}
+
+function td(txt=&#x27;&#x27;,cls=&#x27;&#x27;,edit=true){return `&lt;td class=&quot;${cls}&quot; ${edit?&#x27;contenteditable=&quot;true&quot;&#x27;:&#x27;&#x27;}&gt;${txt||&#x27;&#x27;}&lt;/td&gt;`}
+function nameAt(arr,i){return arr &amp;&amp; arr[i] ? arr[i].name : &#x27;&#x27;}
+function fillRows(arr,n){let a=[]; for(let i=0;i&lt;n;i++) a.push(nameAt(arr,i)); return a;}
+function render(data,rest,total){
+  const plan=document.getElementById(&#x27;plan&#x27;);
+  const law=fillRows(data.lawy,32), prebal=fillRows(data.prebal,3), pbb=fillRows(data.pbb,10), ip=fillRows(data.ip,50), vas=fillRows(data.vaswe,1), gsl=fillRows(data.gsl,1), lau=fillRows(data.laufer,50);
+  const vyk=fillRows(data.vykladka,3), zas=fillRows(data.zaskladneni,3), uml=fillRows(data.uml,3), sta=fillRows(data.stamdata,1), bal=fillRows(data.baleni,1), pal=fillRows(data.palety,1);
+  let html=&#x27;&lt;thead&gt;&lt;tr&gt;&lt;th class=&quot;nr&quot;&gt;&lt;/th&gt;&lt;th&gt;LAWY&lt;/th&gt;&lt;th&gt;KOMMISS&lt;/th&gt;&lt;th&gt;GSL&lt;/th&gt;&lt;th&gt;TRENÉR&lt;/th&gt;&lt;th&gt;LAUFER&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+  let li=0, pi=0;
+  for(let r=1;r&lt;=33;r++){
+    html+=&#x27;&lt;tr&gt;&#x27;;
+    if(r===17){
+      html+=td(&#x27;&#x27;, &#x27;section&#x27;, false)+td(&#x27;&#x27;, &#x27;section&#x27;, true)+td(&#x27;&#x27;, &#x27;section&#x27;, true)+td(&#x27;PŘEBAL / KOSMETIKA&#x27;,&#x27;section&#x27;,true)+td(&#x27;DOVOLENÁ/NEMOC&#x27;,&#x27;section&#x27;,true)+td(&#x27;ZASKLADNĚNÍ&#x27;,&#x27;section&#x27;,true);
+    }else{
+      let num=lawRows.includes(r)?r:&#x27;&#x27;;
+      if([4,8,12,16,21,25,29,33].includes(r) &amp;&amp; num!==&#x27;&#x27;){
+        num = num + &#x27;*&#x27;;
+      }
+      html+=td(num,&#x27;nr&#x27;,false);
+      html+=td(law[li++]||&#x27;&#x27;, (r % 2 === 0 ? &#x27;lawEven&#x27; : &#x27;lawOdd&#x27;), true);
+      html+=td(&#x27;&#x27;, &#x27;&#x27;, true); // KOMMISS завжди пустий, можна редагувати вручну
+      let gslCell=&#x27;&#x27;; let trenerCell=&#x27;&#x27;; let laufCell=&#x27;&#x27;;
+      if(r===1) gslCell=gsl[0]||&#x27;&#x27;;
+      if(r===4) gslCell=&#x27;IP&#x27;;
+      if(r&gt;=5 &amp;&amp; r&lt;=33){
+        gslCell=ip[r-5]||gslCell;
+      }
+      // PŘEBAL/KOSMETIKA
+      if(r===18) gslCell=&#x27;&#x27;;
+      if(r===19) gslCell=prebal[0]||&#x27;&#x27;;
+      if(r===20) gslCell=prebal[1]||&#x27;&#x27;;
+      if(r===21) gslCell=prebal[2]||&#x27;&#x27;;
+
+      // PBB/KITEX sekce
+      if(r===22) gslCell=&#x27;PBB/KITEX&#x27;;
+      if(r===23) gslCell=pbb[pi++]||&#x27;&#x27;;
+      if(r&gt;=24 &amp;&amp; r&lt;=32) gslCell=pbb[pi++]||&#x27;&#x27;;
+      if(r===4) trenerCell=&#x27;VASWE&#x27;;
+      if(r===5) trenerCell=vas[0]||&#x27;&#x27;;
+      if(r&gt;=1 &amp;&amp; r&lt;=4) laufCell=lau[r-1]||&#x27;&#x27;;
+      if(r===8) laufCell=&#x27;VYKLÁDKA&#x27;;
+      if(r&gt;=9 &amp;&amp; r&lt;=11) laufCell=vyk[r-9]||&#x27;&#x27;;
+      if(r===18) laufCell=&#x27;&#x27;;
+      if(r===19) laufCell=zas[0]||&#x27;&#x27;;
+      if(r===20) laufCell=zas[1]||&#x27;&#x27;;
+      if(r===21) laufCell=zas[2]||&#x27;&#x27;;
+
+      if(r===22) laufCell=&#x27;UML&#x27;;
+      if(r===23) laufCell=uml[0]||&#x27;&#x27;;
+      if(r===24) laufCell=uml[1]||&#x27;&#x27;;
+      if(r===25) laufCell=uml[2]||&#x27;&#x27;;
+      if(r===26) laufCell=&#x27;STAMMDATA&#x27;;
+      if(r===27) laufCell=sta[0]||&#x27;&#x27;;
+
+      if(r===29) laufCell=&#x27;BALENÍ&#x27;;
+      if(r===30) laufCell=bal[0]||&#x27;&#x27;;
+
+      if(r===32) laufCell=&#x27;PALETY&#x27;;
+      if(r===33) laufCell=pal[0]||&#x27;&#x27;;
+      let gslClass=&#x27;&#x27;;
+      if([&#x27;IP&#x27;,&#x27;PŘEBAL / KOSMETIKA&#x27;,&#x27;PBB/KITEX&#x27;,&#x27;PBB / KITEX&#x27;].includes(gslCell)){
+        gslClass=&#x27;section&#x27;;
+      }else if(r&gt;=23 &amp;&amp; r&lt;=32){
+        gslClass=(r % 2 === 0 ? &#x27;lawEven&#x27; : &#x27;lawOdd&#x27;);
+      }
+      html+=td(gslCell, gslClass, true);
+      html+=td(trenerCell, trenerCell===&#x27;VASWE&#x27;?&#x27;section&#x27;:&#x27;&#x27;, true);
+      html+=td(laufCell, [&#x27;VYKLÁDKA&#x27;,&#x27;UML&#x27;,&#x27;STAMMDATA&#x27;,&#x27;BALENÍ&#x27;,&#x27;PALETY&#x27;].includes(laufCell)?&#x27;section&#x27;:&#x27;&#x27;, true);
+    }
+    html+=&#x27;&lt;/tr&gt;&#x27;;
+  }
+  html+=&#x27;&lt;/tbody&gt;&#x27;; plan.innerHTML=html;
+  document.getElementById(&#x27;unassigned&#x27;).innerHTML=rest.map(p=&gt;`&lt;tr&gt;&lt;td&gt;${p.name}&lt;/td&gt;&lt;td&gt;${p.dept}&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;) || &#x27;&lt;tr&gt;&lt;td colspan=&quot;2&quot;&gt;Все розподілено&lt;/td&gt;&lt;/tr&gt;&#x27;;
+  document.getElementById(&#x27;summary&#x27;).innerHTML=`Всього у списку: &lt;b&gt;${total}&lt;/b&gt;&lt;br&gt;Розподілено: &lt;b&gt;${total-rest.length}&lt;/b&gt;&lt;br&gt;Залишилось: &lt;b class=&quot;missing&quot;&gt;${rest.length}&lt;/b&gt;&lt;br&gt;&lt;br&gt;Клітинки в таблиці можна редагувати вручну перед друком. Кожен розподіл автоматично зберігається в історії.`;
+}
+
+function getCurrentTitle(){
+  return document.getElementById(&#x27;title&#x27;).textContent.trim() || &#x27;Rozdělení&#x27;;
+}
+function collectNames(arr){
+  return (arr||[]).filter(Boolean).map(p=&gt;p.name || &#x27;&#x27;).filter(Boolean);
+}
+
+function buildDetailedAssignments(data, rest){
+  const d=data || {};
+  const rows=[];
+  const add=(section, arr)=&gt;{
+    (arr||[]).forEach((p,idx)=&gt;{
+      if(p &amp;&amp; p.name){
+        rows.push({name:p.name, dept:p.dept || &#x27;&#x27;, section:section, place:idx+1});
+      }
+    });
+  };
+  add(&#x27;LAWY&#x27;, d.lawy);
+  add(&#x27;PŘEBAL/KOSMETIKA&#x27;, d.prebal);
+  add(&#x27;PBB/KITEX&#x27;, d.pbb);
+  add(&#x27;IP&#x27;, d.ip);
+  add(&#x27;VASWE&#x27;, d.vaswe);
+  add(&#x27;GSL&#x27;, d.gsl);
+  add(&#x27;LAUFER&#x27;, d.laufer);
+  add(&#x27;VYKLÁDKA&#x27;, d.vykladka);
+  add(&#x27;ZASKLADNĚNÍ&#x27;, d.zaskladneni);
+  add(&#x27;UML&#x27;, d.uml);
+  add(&#x27;STAMMDATA&#x27;, d.stamdata);
+  add(&#x27;BALENÍ&#x27;, d.baleni);
+  add(&#x27;PALETY&#x27;, d.palety);
+  (rest||[]).forEach(p=&gt;{
+    if(p &amp;&amp; p.name){rows.push({name:p.name, dept:p.dept || &#x27;&#x27;, section:&#x27;NEROZDĚLENO&#x27;, place:&#x27;&#x27;});}
+  });
+  return rows;
+}
+
+function saveHistory(data, rest, total){
+  const record={
+    time:new Date().toLocaleString(&#x27;cs-CZ&#x27;),
+    title:getCurrentTitle(),
+    total:total,
+    distributed:total-rest.length,
+    rest:rest,
+    data:data,
+    assignments:buildDetailedAssignments(data, rest)
+  };
+  const key=&#x27;rozpodil_lidi_history_v1&#x27;;
+  const history=JSON.parse(localStorage.getItem(key) || &#x27;[]&#x27;);
+  history.unshift(record);
+  localStorage.setItem(key, JSON.stringify(history));
+  cloudAddHistory(record);
+}
+function recordToText(record){
+  const lines=[];
+  lines.push(record.title + &#x27; | &#x27; + record.time);
+  lines.push(&#x27;Всього: &#x27; + record.total + &#x27;, розподілено: &#x27; + record.distributed + &#x27;, залишилось: &#x27; + (record.rest||[]).length);
+  lines.push(&#x27;&#x27;);
+
+  if(record.manual &amp;&amp; record.assignments &amp;&amp; record.assignments.length){
+    lines.push(&#x27;ДЕТАЛЬНО ДЕ ХТО БУВ РОЗПОДІЛЕНИЙ:&#x27;);
+    lines.push(&#x27;&#x27;);
+    record.assignments.forEach((a,idx)=&gt;{
+      const place=a.place ? (&#x27; рядок &#x27; + a.place) : &#x27;&#x27;;
+      lines.push((idx+1)+&#x27;. &#x27;+a.name+&#x27; → &#x27;+a.section+place);
+    });
+    return lines.join(&#x27;\n&#x27;);
+  }
+
+  const assignments=record.assignments || buildDetailedAssignments(record.data || {}, record.rest || []);
+  const grouped={};
+  assignments.forEach(a=&gt;{
+    const section=a.section || &#x27;NEROZDĚLENO&#x27;;
+    if(!grouped[section]) grouped[section]=[];
+    grouped[section].push(a);
+  });
+
+  lines.push(&#x27;ДЕТАЛЬНО ДЕ ХТО БУВ РОЗПОДІЛЕНИЙ:&#x27;);
+  lines.push(&#x27;&#x27;);
+  const order=[&#x27;LAWY&#x27;,&#x27;PŘEBAL/KOSMETIKA&#x27;,&#x27;PBB/KITEX&#x27;,&#x27;IP&#x27;,&#x27;VASWE&#x27;,&#x27;GSL&#x27;,&#x27;LAUFER&#x27;,&#x27;VYKLÁDKA&#x27;,&#x27;ZASKLADNĚNÍ&#x27;,&#x27;UML&#x27;,&#x27;STAMMDATA&#x27;,&#x27;BALENÍ&#x27;,&#x27;PALETY&#x27;,&#x27;NEROZDĚLENO&#x27;];
+  order.forEach(section=&gt;{
+    const arr=grouped[section] || [];
+    if(arr.length){
+      lines.push(section + &#x27;:&#x27;);
+      arr.forEach(a=&gt;{
+        const place=a.place ? (a.place + &#x27;. &#x27;) : &#x27;- &#x27;;
+        const dept=a.dept ? (&#x27; / &#x27; + a.dept) : &#x27;&#x27;;
+        lines.push(place + a.name + dept);
+      });
+      lines.push(&#x27;&#x27;);
+    }
+  });
+
+  return lines.join(&#x27;\n&#x27;);
+}
+
+async function showHistory(){
+  const key=&#x27;rozpodil_lidi_history_v1&#x27;;
+  const cloudHistory=await cloudLoadHistory();
+  const history=cloudHistory || JSON.parse(localStorage.getItem(key) || &#x27;[]&#x27;);
+  const box=document.getElementById(&#x27;historyBox&#x27;);
+  if(!history.length){
+    box.innerHTML=&#x27;&lt;b&gt;Історія поки порожня.&lt;/b&gt;&#x27;;
+    return;
+  }
+  box.innerHTML=history.map((rec,idx)=&gt;`
+    &lt;div class=&quot;historyItem&quot;&gt;
+      &lt;div class=&quot;historyTitle&quot;&gt;${idx+1}. ${rec.title} — ${rec.time}&lt;/div&gt;
+      &lt;div class=&quot;historyText&quot;&gt;${recordToText(rec).replace(/&lt;/g,&#x27;&amp;lt;&#x27;).replace(/&gt;/g,&#x27;&amp;gt;&#x27;)}&lt;/div&gt;
+    &lt;/div&gt;
+  `).join(&#x27;&#x27;);
+}
+function clearHistory(){
+  if(confirm(&#x27;Очистити всю історію розподілів?&#x27;)){
+    localStorage.removeItem(&#x27;rozpodil_lidi_history_v1&#x27;);
+    cloudClearHistory();
+    document.getElementById(&#x27;historyBox&#x27;).innerHTML=&#x27;&lt;b&gt;Історію очищено.&lt;/b&gt;&#x27;;
+  }
+}
+
+
+function getCellText(rowIndex, cellIndex){
+  const table=document.getElementById(&#x27;plan&#x27;);
+  const row=table &amp;&amp; table.rows ? table.rows[rowIndex] : null;
+  const cell=row &amp;&amp; row.cells ? row.cells[cellIndex] : null;
+  return cell ? cell.textContent.trim() : &#x27;&#x27;;
+}
+
+function collectManualTableAssignments(){
+  const table=document.getElementById(&#x27;plan&#x27;);
+  const rows=[];
+  if(!table || !table.rows) return rows;
+
+  const headers=[&#x27;NR&#x27;,&#x27;LAWY&#x27;,&#x27;KOMMISS&#x27;,&#x27;GSL&#x27;,&#x27;TRENÉR&#x27;,&#x27;LAUFER&#x27;];
+
+  for(let i=1;i&lt;table.rows.length;i++){
+    const tr=table.rows[i];
+    for(let c=1;c&lt;tr.cells.length;c++){
+      const value=tr.cells[c].textContent.trim();
+      if(!value) continue;
+      if([&#x27;IP&#x27;,&#x27;VASWE&#x27;,&#x27;VYKLÁDKA&#x27;,&#x27;UML&#x27;,&#x27;STAMMDATA&#x27;,&#x27;BALENÍ&#x27;,&#x27;PALETY&#x27;,&#x27;PBB/KITEX&#x27;,&#x27;PBB / KITEX&#x27;,&#x27;PŘEBAL / KOSMETIKA&#x27;,&#x27;DOVOLENÁ/NEMOC&#x27;,&#x27;ZASKLADNĚNÍ&#x27;].includes(value)) continue;
+
+      rows.push({
+        name:value,
+        section:headers[c] || (&#x27;Sloupec &#x27;+c),
+        row:i,
+        place:getCellText(i,0)
+      });
+    }
+  }
+  return rows;
+}
+
+function saveManualHistory(){
+  const assignments=collectManualTableAssignments();
+  const record={
+    time:new Date().toLocaleString(&#x27;cs-CZ&#x27;),
+    title:getCurrentTitle() + &#x27; — ruční úpravy&#x27;,
+    total:assignments.length,
+    distributed:assignments.length,
+    rest:[],
+    data:{},
+    manual:true,
+    assignments:assignments
+  };
+
+  const key=&#x27;rozpodil_lidi_history_v1&#x27;;
+  const history=JSON.parse(localStorage.getItem(key) || &#x27;[]&#x27;);
+  history.unshift(record);
+  localStorage.setItem(key, JSON.stringify(history));
+  cloudAddHistory(record);
+
+  alert(&#x27;Ручні зміни збережено в історію.&#x27;);
+  showHistory();
+}
+
+function clearAll(){document.getElementById(&#x27;input&#x27;).value=&#x27;&#x27;;document.getElementById(&#x27;plan&#x27;).innerHTML=&#x27;&#x27;;document.getElementById(&#x27;unassigned&#x27;).innerHTML=&#x27;&#x27;;document.getElementById(&#x27;summary&#x27;).innerHTML=&#x27;&#x27;}
+updateTitle();
+updateBreaks();
+render({},[],0);
+subscribeRozdelHistory();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></section>
+  <section id="atoss" class="panel"><iframe class="frame" title="ATOSS vs DOCHÁZKA" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;cs&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
+  &lt;title&gt;ATOSS vs DOCHÁZKA&lt;/title&gt;
+  &lt;style&gt;
+    :root{
+      --bg:#f4f7fb; --card:#ffffff; --text:#18212f; --muted:#617089;
+      --line:#d9e2ef; --accent:#2563eb; --accent-2:#1d4ed8;
+      --shadow:0 10px 30px rgba(20,40,80,.08); --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;
+      background:linear-gradient(180deg,#eef4ff 0%,var(--bg) 220px);color:var(--text)
+    }
+    .wrap{max-width:1180px;margin:0 auto;padding:18px}
+    .hero{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+    .titlebox{flex:1 1 420px;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:20px}
+    h1{margin:0 0 8px;font-size:30px;line-height:1.1}
+    .subtitle{color:var(--muted);font-size:15px;line-height:1.5;margin:0}
+    .actions,.mini-actions,.toolbar,.switches{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    button,.file-label{
+      border:none;background:var(--accent);color:white;padding:11px 16px;border-radius:14px;
+      cursor:pointer;font-weight:600;box-shadow:0 6px 14px rgba(37,99,235,.18)
+    }
+    button.secondary,.file-label.secondary{background:white;color:var(--text);border:1px solid var(--line);box-shadow:none}
+    .grid,.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+    .card,.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+    .card h2{margin:0 0 6px;font-size:21px}
+    .muted{color:var(--muted);font-size:13px;margin:0 0 12px}
+    textarea{
+      width:100%;min-height:280px;border:1px solid var(--line);border-radius:14px;padding:12px;
+      font:14px/1.45 Consolas,Monaco,monospace;resize:vertical;background:#fbfdff;color:var(--text)
+    }
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+    .stat .label{font-size:13px;color:var(--muted);margin-bottom:6px}
+    .stat .value{font-size:28px;font-weight:800;letter-spacing:-0.02em}
+    input[type=&quot;search&quot;]{flex:1 1 280px;min-width:220px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;background:white}
+    .chip{border:1px solid var(--line);background:white;color:var(--text);border-radius:999px;padding:10px 14px;cursor:pointer;font-weight:600}
+    .chip.active{background:#e7f0ff;border-color:#bfd4ff;color:var(--accent-2)}
+    .result-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .badge{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 10px;border-radius:999px;background:#eef4ff;color:var(--accent-2);font-size:13px;font-weight:700}
+    .list{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fbfdff;min-height:200px;max-height:420px;overflow-y:auto}
+    .row{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-bottom:1px solid #e9eef7}
+    .row:last-child{border-bottom:none}
+    .row .num{color:var(--muted);width:28px;flex:0 0 28px;font-size:12px;padding-top:2px}
+    .row .name{font-size:15px;line-height:1.4;word-break:break-word}
+    .raw{color:var(--muted);font-size:12px;margin-top:3px}
+    .empty{color:var(--muted);padding:18px 14px;font-style:italic}
+    .footer-note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:10px}
+    .hidden{display:none!important}
+    input[type=file]{display:none}
+    .section-title{font-size:18px;font-weight:800;margin:0 0 10px}
+    @media (max-width:860px){.grid,.stats,.result-grid{grid-template-columns:1fr}h1{font-size:26px}textarea{min-height:220px}}
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;wrap&quot;&gt;
+    &lt;div class=&quot;hero&quot;&gt;
+      &lt;div class=&quot;titlebox&quot;&gt;
+        &lt;h1&gt;ATOSS vs DOCHÁZKA&lt;/h1&gt;
+        &lt;p class=&quot;subtitle&quot;&gt;
+          Vlož data z ATOSS a DOCHÁZKY. Pokud řádek obsahuje kód jako &lt;b&gt;LAGIN45, Deka Anna&lt;/b&gt;,
+          aplikace automaticky ignoruje kód a použije jen &lt;b&gt;Deka Anna&lt;/b&gt;.
+        &lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;actions&quot;&gt;
+        &lt;button id=&quot;analyzeBtn&quot;&gt;Vyhodnotit&lt;/button&gt;
+        &lt;button class=&quot;secondary&quot; id=&quot;saveBtn&quot;&gt;Uložit data&lt;/button&gt;
+        &lt;button class=&quot;secondary&quot; id=&quot;clearBtn&quot;&gt;Vyčistit vše&lt;/button&gt;
+        &lt;button class=&quot;secondary&quot; id=&quot;sampleBtn&quot;&gt;Nahrát ukázku&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;stats&quot;&gt;
+      &lt;div class=&quot;stat&quot;&gt;&lt;div class=&quot;label&quot;&gt;Počet osob v ATOSS&lt;/div&gt;&lt;div class=&quot;value&quot; id=&quot;countAtoss&quot;&gt;0&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;stat&quot;&gt;&lt;div class=&quot;label&quot;&gt;Počet osob v DOCHÁZCE&lt;/div&gt;&lt;div class=&quot;value&quot; id=&quot;countDochazka&quot;&gt;0&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;stat&quot;&gt;&lt;div class=&quot;label&quot;&gt;V ATOSS, chybí v DOCHÁZCE&lt;/div&gt;&lt;div class=&quot;value&quot; id=&quot;countMissingInDochazka&quot;&gt;0&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;stat&quot;&gt;&lt;div class=&quot;label&quot;&gt;V DOCHÁZCE, chybí v ATOSS&lt;/div&gt;&lt;div class=&quot;value&quot; id=&quot;countMissingInAtoss&quot;&gt;0&lt;/div&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;grid&quot;&gt;
+      &lt;div class=&quot;card&quot;&gt;
+        &lt;h2&gt;ATOSS&lt;/h2&gt;
+        &lt;p class=&quot;muted&quot;&gt;Můžeš vložit řádky ve formátu: LAGIN45, Deka Anna. Kód se automaticky odstraní.&lt;/p&gt;
+        &lt;textarea id=&quot;atossInput&quot; placeholder=&quot;Např.&amp;#10;LAGIN45, Deka Anna&amp;#10;LAGIN 46, Novak Jan&amp;#10;Petra Svobodová&quot;&gt;&lt;/textarea&gt;
+        &lt;div class=&quot;mini-actions&quot;&gt;
+          &lt;label class=&quot;file-label secondary&quot;&gt;Import TXT/CSV&lt;input id=&quot;atossFile&quot; type=&quot;file&quot; accept=&quot;.txt,.csv&quot; /&gt;&lt;/label&gt;
+          &lt;button class=&quot;secondary&quot; id=&quot;sortAtossBtn&quot;&gt;Seřadit A–Z&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;card&quot;&gt;
+        &lt;h2&gt;DOCHÁZKA&lt;/h2&gt;
+        &lt;p class=&quot;muted&quot;&gt;Porovnání ignoruje kódy, velká/malá písmena, tečky, čárky, pomlčky a diakritiku.&lt;/p&gt;
+        &lt;textarea id=&quot;dochazkaInput&quot; placeholder=&quot;Např.&amp;#10;Deka Anna&amp;#10;NOVAK JAN&amp;#10;Svobodova Petra&quot;&gt;&lt;/textarea&gt;
+        &lt;div class=&quot;mini-actions&quot;&gt;
+          &lt;label class=&quot;file-label secondary&quot;&gt;Import TXT/CSV&lt;input id=&quot;dochazkaFile&quot; type=&quot;file&quot; accept=&quot;.txt,.csv&quot; /&gt;&lt;/label&gt;
+          &lt;button class=&quot;secondary&quot; id=&quot;sortDochazkaBtn&quot;&gt;Seřadit A–Z&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;card&quot;&gt;
+      &lt;div class=&quot;toolbar&quot;&gt;
+        &lt;input id=&quot;searchInput&quot; type=&quot;search&quot; placeholder=&quot;Hledat ve výsledcích podle jména…&quot; /&gt;
+        &lt;div class=&quot;switches&quot;&gt;
+          &lt;button class=&quot;chip active&quot; data-view=&quot;all&quot;&gt;Vše&lt;/button&gt;
+          &lt;button class=&quot;chip&quot; data-view=&quot;atossOnly&quot;&gt;Jen chybí v DOCHÁZCE&lt;/button&gt;
+          &lt;button class=&quot;chip&quot; data-view=&quot;dochazkaOnly&quot;&gt;Jen chybí v ATOSS&lt;/button&gt;
+          &lt;button class=&quot;chip&quot; data-view=&quot;matches&quot;&gt;Shody&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;button class=&quot;secondary&quot; id=&quot;exportBtn&quot;&gt;Export výsledků do CSV&lt;/button&gt;
+      &lt;/div&gt;
+
+      &lt;div id=&quot;mismatchSection&quot;&gt;
+        &lt;div class=&quot;result-grid&quot;&gt;
+          &lt;div&gt;
+            &lt;div class=&quot;result-title&quot;&gt;&lt;div class=&quot;section-title&quot;&gt;V ATOSS, chybí v DOCHÁZCE&lt;/div&gt;&lt;span class=&quot;badge&quot; id=&quot;badgeMissingInDochazka&quot;&gt;0&lt;/span&gt;&lt;/div&gt;
+            &lt;div class=&quot;list&quot; id=&quot;missingInDochazkaList&quot;&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div&gt;
+            &lt;div class=&quot;result-title&quot;&gt;&lt;div class=&quot;section-title&quot;&gt;V DOCHÁZCE, chybí v ATOSS&lt;/div&gt;&lt;span class=&quot;badge&quot; id=&quot;badgeMissingInAtoss&quot;&gt;0&lt;/span&gt;&lt;/div&gt;
+            &lt;div class=&quot;list&quot; id=&quot;missingInAtossList&quot;&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div id=&quot;matchesSection&quot; class=&quot;hidden&quot;&gt;
+        &lt;div class=&quot;result-title&quot;&gt;&lt;div class=&quot;section-title&quot;&gt;Shody&lt;/div&gt;&lt;span class=&quot;badge&quot; id=&quot;badgeMatches&quot;&gt;0&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;list&quot; id=&quot;matchesList&quot;&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;footer-note&quot;&gt;
+        Automatické čištění: &lt;b&gt;LAGIN45, Deka Anna&lt;/b&gt; → &lt;b&gt;Deka Anna&lt;/b&gt;. 
+        Také funguje &lt;b&gt;LAGIN 45 Deka Anna&lt;/b&gt; → &lt;b&gt;Deka Anna&lt;/b&gt;.
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    const el = {
+      atossInput: document.getElementById(&#x27;atossInput&#x27;),
+      dochazkaInput: document.getElementById(&#x27;dochazkaInput&#x27;),
+      analyzeBtn: document.getElementById(&#x27;analyzeBtn&#x27;),
+      saveBtn: document.getElementById(&#x27;saveBtn&#x27;),
+      clearBtn: document.getElementById(&#x27;clearBtn&#x27;),
+      sampleBtn: document.getElementById(&#x27;sampleBtn&#x27;),
+      searchInput: document.getElementById(&#x27;searchInput&#x27;),
+      exportBtn: document.getElementById(&#x27;exportBtn&#x27;),
+      countAtoss: document.getElementById(&#x27;countAtoss&#x27;),
+      countDochazka: document.getElementById(&#x27;countDochazka&#x27;),
+      countMissingInDochazka: document.getElementById(&#x27;countMissingInDochazka&#x27;),
+      countMissingInAtoss: document.getElementById(&#x27;countMissingInAtoss&#x27;),
+      badgeMissingInDochazka: document.getElementById(&#x27;badgeMissingInDochazka&#x27;),
+      badgeMissingInAtoss: document.getElementById(&#x27;badgeMissingInAtoss&#x27;),
+      badgeMatches: document.getElementById(&#x27;badgeMatches&#x27;),
+      missingInDochazkaList: document.getElementById(&#x27;missingInDochazkaList&#x27;),
+      missingInAtossList: document.getElementById(&#x27;missingInAtossList&#x27;),
+      matchesList: document.getElementById(&#x27;matchesList&#x27;),
+      mismatchSection: document.getElementById(&#x27;mismatchSection&#x27;),
+      matchesSection: document.getElementById(&#x27;matchesSection&#x27;),
+      atossFile: document.getElementById(&#x27;atossFile&#x27;),
+      dochazkaFile: document.getElementById(&#x27;dochazkaFile&#x27;),
+      sortAtossBtn: document.getElementById(&#x27;sortAtossBtn&#x27;),
+      sortDochazkaBtn: document.getElementById(&#x27;sortDochazkaBtn&#x27;),
+      chips: Array.from(document.querySelectorAll(&#x27;.chip&#x27;))
+    };
+
+    let state = { atoss: [], dochazka: [], missingInDochazka: [], missingInAtoss: [], matches: [], view: &#x27;all&#x27; };
+
+    function cleanPersonName(line){
+      let s = String(line || &#x27;&#x27;).trim();
+
+      // If row looks like &quot;LAGIN45, Deka Anna&quot; or &quot;LAGIN 45, Deka Anna&quot;, take only the part after comma.
+      if (s.includes(&#x27;,&#x27;)) {
+        const parts = s.split(&#x27;,&#x27;).map(x =&gt; x.trim()).filter(Boolean);
+        if (parts.length &gt;= 2 &amp;&amp; /^[A-ZА-ЯІЇЄČŘŠŽÝÁÍÉĚÓÚŮĎŤŇ]+\s*\d+$/i.test(parts[0])) {
+          return parts.slice(1).join(&#x27; &#x27;).trim();
+        }
+      }
+
+      // Remove code at the beginning: &quot;LAGIN45 Deka Anna&quot; or &quot;LAGIN 45 Deka Anna&quot;
+      s = s.replace(/^[A-ZА-ЯІЇЄČŘŠŽÝÁÍÉĚÓÚŮĎŤŇ]{2,}\s*\d+\s*[,;:-]?\s*/i, &#x27;&#x27;);
+
+      return s.trim();
+    }
+
+    function parseRows(text){
+      return text
+        .replace(/\r/g, &#x27;&#x27;)
+        .split(&#x27;\n&#x27;)
+        .flatMap(line =&gt; line.split(&#x27;\t&#x27;))
+        .map(x =&gt; cleanPersonName(x))
+        .filter(Boolean);
+    }
+
+    function normalizeName(name){
+      return cleanPersonName(name)
+        .normalize(&#x27;NFD&#x27;)
+        .replace(/[\u0300-\u036f]/g, &#x27;&#x27;)
+        .toUpperCase()
+        .replace(/[&#x27;’`´]/g,&#x27;&#x27;)
+        .replace(/[.,;:\/\\\-()]/g,&#x27; &#x27;)
+        .replace(/\s+/g,&#x27; &#x27;)
+        .trim()
+        .split(&#x27; &#x27;)
+        .sort()
+        .join(&#x27; &#x27;);
+    }
+
+    function sortAndJoin(text){
+      return parseRows(text).sort((a,b)=&gt;a.localeCompare(b,&#x27;cs&#x27;)).join(&#x27;\n&#x27;);
+    }
+
+    function uniqueByNormalized(rows){
+      const map = new Map();
+      for (const raw of rows){
+        const cleaned = cleanPersonName(raw);
+        const key = normalizeName(cleaned);
+        if (key &amp;&amp; !map.has(key)) map.set(key, cleaned);
+      }
+      return map;
+    }
+
+    function escapeHtml(str){
+      return str.replaceAll(&#x27;&amp;&#x27;,&#x27;&amp;amp;&#x27;).replaceAll(&#x27;&lt;&#x27;,&#x27;&amp;lt;&#x27;).replaceAll(&#x27;&gt;&#x27;,&#x27;&amp;gt;&#x27;).replaceAll(&#x27;&quot;&#x27;,&#x27;&amp;quot;&#x27;);
+    }
+
+    function renderList(container, items, emptyText){
+      const q = el.searchInput.value.trim().toLowerCase();
+      const filtered = items.filter(item =&gt; item.toLowerCase().includes(q));
+      if (!filtered.length){
+        container.innerHTML = &#x27;&lt;div class=&quot;empty&quot;&gt;&#x27;+emptyText+&#x27;&lt;/div&gt;&#x27;;
+        return;
+      }
+      container.innerHTML = filtered.map((name, i) =&gt;
+        &#x27;&lt;div class=&quot;row&quot;&gt;&lt;div class=&quot;num&quot;&gt;&#x27;+(i+1)+&#x27;.&lt;/div&gt;&lt;div class=&quot;name&quot;&gt;&#x27;+escapeHtml(name)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;
+      ).join(&#x27;&#x27;);
+    }
+
+    function analyze(){
+      const atossMap = uniqueByNormalized(parseRows(el.atossInput.value));
+      const dochazkaMap = uniqueByNormalized(parseRows(el.dochazkaInput.value));
+
+      const missingInDochazka = [];
+      const missingInAtoss = [];
+      const matches = [];
+
+      for (const [key, raw] of atossMap.entries()){
+        if (dochazkaMap.has(key)) matches.push(raw);
+        else missingInDochazka.push(raw);
+      }
+      for (const [key, raw] of dochazkaMap.entries()){
+        if (!atossMap.has(key)) missingInAtoss.push(raw);
+      }
+
+      state = {
+        ...state,
+        atoss: Array.from(atossMap.values()),
+        dochazka: Array.from(dochazkaMap.values()),
+        missingInDochazka: missingInDochazka.sort((a,b)=&gt;a.localeCompare(b,&#x27;cs&#x27;)),
+        missingInAtoss: missingInAtoss.sort((a,b)=&gt;a.localeCompare(b,&#x27;cs&#x27;)),
+        matches: matches.sort((a,b)=&gt;a.localeCompare(b,&#x27;cs&#x27;))
+      };
+
+      el.countAtoss.textContent = state.atoss.length;
+      el.countDochazka.textContent = state.dochazka.length;
+      el.countMissingInDochazka.textContent = state.missingInDochazka.length;
+      el.countMissingInAtoss.textContent = state.missingInAtoss.length;
+      el.badgeMissingInDochazka.textContent = state.missingInDochazka.length;
+      el.badgeMissingInAtoss.textContent = state.missingInAtoss.length;
+      el.badgeMatches.textContent = state.matches.length;
+
+      updateView();
+    }
+
+    function updateView(){
+      const view = state.view;
+      el.mismatchSection.classList.toggle(&#x27;hidden&#x27;, view === &#x27;matches&#x27;);
+      el.matchesSection.classList.toggle(&#x27;hidden&#x27;, view !== &#x27;matches&#x27;);
+
+      if (view === &#x27;atossOnly&#x27;){
+        renderList(el.missingInDochazkaList, state.missingInDochazka, &#x27;Nenalezeny žádné rozdíly.&#x27;);
+        renderList(el.missingInAtossList, [], &#x27;Tento pohled je skrytý.&#x27;);
+      } else if (view === &#x27;dochazkaOnly&#x27;){
+        renderList(el.missingInDochazkaList, [], &#x27;Tento pohled je skrytý.&#x27;);
+        renderList(el.missingInAtossList, state.missingInAtoss, &#x27;Nenalezeny žádné rozdíly.&#x27;);
+      } else {
+        renderList(el.missingInDochazkaList, state.missingInDochazka, &#x27;Nenalezeny žádné rozdíly.&#x27;);
+        renderList(el.missingInAtossList, state.missingInAtoss, &#x27;Nenalezeny žádné rozdíly.&#x27;);
+      }
+
+      renderList(el.matchesList, state.matches, &#x27;Žádné shody nebyly nalezeny.&#x27;);
+    }
+
+    function saveData(){
+      localStorage.setItem(&#x27;atoss-app-atoss-v2&#x27;, el.atossInput.value);
+      localStorage.setItem(&#x27;atoss-app-dochazka-v2&#x27;, el.dochazkaInput.value);
+      alert(&#x27;Data byla uložena v prohlížeči.&#x27;);
+    }
+
+    function loadSavedData(){
+      const atoss = localStorage.getItem(&#x27;atoss-app-atoss-v2&#x27;);
+      const dochazka = localStorage.getItem(&#x27;atoss-app-dochazka-v2&#x27;);
+      if (atoss) el.atossInput.value = atoss;
+      if (dochazka) el.dochazkaInput.value = dochazka;
+      analyze();
+    }
+
+    function clearAll(){
+      if (!confirm(&#x27;Opravdu chceš vymazat všechna data?&#x27;)) return;
+      el.atossInput.value = &#x27;&#x27;;
+      el.dochazkaInput.value = &#x27;&#x27;;
+      el.searchInput.value = &#x27;&#x27;;
+      localStorage.removeItem(&#x27;atoss-app-atoss-v2&#x27;);
+      localStorage.removeItem(&#x27;atoss-app-dochazka-v2&#x27;);
+      analyze();
+    }
+
+    function loadSample(){
+      el.atossInput.value = [&#x27;LAGIN45, Deka Anna&#x27;,&#x27;LAGIN 46, Novak Jan&#x27;,&#x27;Petra Svobodová&#x27;,&#x27;KOVAL88, Andrii Koval&#x27;].join(&#x27;\n&#x27;);
+      el.dochazkaInput.value = [&#x27;Deka Anna&#x27;,&#x27;NOVAK JAN&#x27;,&#x27;Svobodova Petra&#x27;,&#x27;Koval Andrii&#x27;,&#x27;Horak Michal&#x27;].join(&#x27;\n&#x27;);
+      analyze();
+    }
+
+    function readTextFile(file, targetTextarea){
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(){ targetTextarea.value = String(reader.result || &#x27;&#x27;); analyze(); };
+      reader.readAsText(file, &#x27;utf-8&#x27;);
+    }
+
+    function exportCsv(){
+      const rows = [[&#x27;Typ&#x27;,&#x27;Jméno&#x27;]]
+        .concat(state.missingInDochazka.map(name =&gt; [&#x27;V ATOSS, chybí v DOCHÁZCE&#x27;, name]))
+        .concat(state.missingInAtoss.map(name =&gt; [&#x27;V DOCHÁZCE, chybí v ATOSS&#x27;, name]))
+        .concat(state.matches.map(name =&gt; [&#x27;Shoda&#x27;, name]));
+      const csv = rows.map(r =&gt; r.map(cell =&gt; &#x27;&quot;&#x27; + String(cell).replaceAll(&#x27;&quot;&#x27;,&#x27;&quot;&quot;&#x27;) + &#x27;&quot;&#x27;).join(&#x27;;&#x27;)).join(&#x27;\n&#x27;);
+      const blob = new Blob([csv], {type:&#x27;text/csv;charset=utf-8;&#x27;});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(&#x27;a&#x27;);
+      a.href = url;
+      a.download = &#x27;atoss_dochazka_vysledky.csv&#x27;;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    el.analyzeBtn.addEventListener(&#x27;click&#x27;, analyze);
+    el.saveBtn.addEventListener(&#x27;click&#x27;, saveData);
+    el.clearBtn.addEventListener(&#x27;click&#x27;, clearAll);
+    el.sampleBtn.addEventListener(&#x27;click&#x27;, loadSample);
+    el.searchInput.addEventListener(&#x27;input&#x27;, updateView);
+    el.exportBtn.addEventListener(&#x27;click&#x27;, exportCsv);
+    el.atossFile.addEventListener(&#x27;change&#x27;, e =&gt; readTextFile(e.target.files[0], el.atossInput));
+    el.dochazkaFile.addEventListener(&#x27;change&#x27;, e =&gt; readTextFile(e.target.files[0], el.dochazkaInput));
+    el.sortAtossBtn.addEventListener(&#x27;click&#x27;, () =&gt; { el.atossInput.value = sortAndJoin(el.atossInput.value); analyze(); });
+    el.sortDochazkaBtn.addEventListener(&#x27;click&#x27;, () =&gt; { el.dochazkaInput.value = sortAndJoin(el.dochazkaInput.value); analyze(); });
+
+    el.chips.forEach(chip =&gt; chip.addEventListener(&#x27;click&#x27;, () =&gt; {
+      state.view = chip.dataset.view;
+      el.chips.forEach(c =&gt; c.classList.toggle(&#x27;active&#x27;, c === chip));
+      updateView();
+    }));
+
+    el.atossInput.addEventListener(&#x27;input&#x27;, analyze);
+    el.dochazkaInput.addEventListener(&#x27;input&#x27;, analyze);
+
+    loadSavedData();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe></section>
+  <section id="calendar" class="panel">
+    <style>
+      .cal-wrap{max-width:1250px;margin:auto;padding:14px}.cal-card{background:#fff;border:1px solid #ddd;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+      .cal-help{background:#fff8d8;border-left:5px solid #f0c400}.cal-form{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:end}.cal-form2{display:grid;grid-template-columns:2fr 1fr auto auto;gap:8px;align-items:end;margin-top:8px}
+      .cal-wrap label{font-weight:800;font-size:13px;display:block;margin-bottom:4px}.cal-wrap input,.cal-wrap select{width:100%;padding:11px;border:1px solid #bbb;border-radius:10px;font-size:15px;background:#fff}.cal-wrap button{border:0;border-radius:10px;padding:11px 14px;font-weight:900;cursor:pointer;background:#e30613;color:#fff}.cal-wrap button.light{background:#fff;color:#111;border:1px solid #aaa}.cal-wrap button.dark{background:#333;color:#fff}.cal-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.cal-nav{display:flex;gap:8px;align-items:center}.cal-month{font-size:26px;font-weight:900;text-align:center}.cal-count{font-weight:900;background:#eef4ff;border-radius:999px;padding:8px 12px}.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal-dow{text-align:center;background:#009640;color:#fff200;border-radius:8px;padding:9px;font-weight:900}.cal-day{min-height:120px;background:#fff;border:1px solid #d7d7d7;border-radius:10px;padding:7px;overflow:auto}.cal-day.other{background:#f0f0f0;color:#999}.cal-day.today{outline:3px solid #e30613}.cal-num{font-weight:900;margin-bottom:5px;font-size:18px}.cal-item{background:#cdeffa;border-left:5px solid #198cc2;border-radius:8px;padding:5px 6px;margin:4px 0;font-size:12px;font-weight:800;word-break:break-word;color:#111}.cal-item.nemoc{background:#f8dfd2;border-left-color:#b45309}.cal-item.volno{background:#dcfce7;border-left-color:#16a34a}.cal-list{width:100%;border-collapse:collapse}.cal-list th,.cal-list td{border:1px solid #ddd;padding:8px;text-align:left}.cal-list th{background:#009640;color:#fff200}.cal-empty{padding:14px;color:#777}.cal-del{background:#b00020!important}.cal-small{color:#666;font-size:13px;margin:0 0 10px}
+      @media(max-width:900px){.cal-form,.cal-form2{grid-template-columns:1fr}.cal-grid{grid-template-columns:repeat(2,1fr)}.cal-day{min-height:90px}}
+      @media print{.noPrint{display:none!important}.cal-card{box-shadow:none;border:0}.cal-day{min-height:95px}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
+    </style>
+    <div class="cal-wrap">
+      <div class="cal-card cal-help noPrint">
+        <h1>Kalendář dovolených</h1>
+        <p class="cal-small">Jednoduše: napiš jméno, vyber OD–DO a klikni <b>Přidat</b>. Záznam se hned ukáže přímo v kalendáři. Všechno se ukládá online přes Supabase Realtime — změny uvidí i jiný uživatel.</p>
+        <div class="cal-form">
+          <div><label>Jméno pracovníka</label><input id="calName" placeholder="např. BILYK MARYNA"></div>
+          <div><label>Od</label><input id="calFrom" type="date"></div>
+          <div><label>Do</label><input id="calTo" type="date"></div>
+          <div><label>Typ</label><select id="calType"><option>Dovolená</option><option>Nemoc</option><option>Volno</option><option>Půl dne</option><option>Jiné</option></select></div>
+          <button id="calAdd" type="button">Přidat</button>
+        </div>
+        <div class="cal-form2">
+          <div><label>Poznámka</label><input id="calNote" placeholder="nepovinné"></div>
+          <div><label>Hledat</label><input id="calSearch" placeholder="jméno"></div>
+          <button class="dark" type="button" onclick="window.print()">Tisk</button>
+          <button class="light" type="button" id="calClear">Vyčistit vše</button>
+        </div>
+      </div>
+      <div class="cal-card">
+        <div class="cal-bar">
+          <div class="cal-nav noPrint"><button class="light" type="button" id="calPrev">◀</button><button class="light" type="button" id="calToday">Dnes</button><button class="light" type="button" id="calNext">▶</button></div>
+          <div id="calMonth" class="cal-month"></div>
+          <div id="calCount" class="cal-count">Záznamů: 0</div>
+        </div>
+      </div>
+      <div id="calGrid" class="cal-grid"></div>
+      <div class="cal-card noPrint">
+        <h2>Seznam záznamů</h2>
+        <table class="cal-list"><thead><tr><th>Jméno</th><th>Od</th><th>Do</th><th>Typ</th><th>Poznámka</th><th></th></tr></thead><tbody id="calRows"></tbody></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SUPABASE_URL = 'https://gshajnnrdfyjtauvfwxv.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_NJHSHwbIW2HnKlyzPOdQWA_cEbkSDxP';
+const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+(function(){
+let calMonthDate=new Date(); calMonthDate.setDate(1);
+const KEY='loxxess_vacations_simple_visible_v5';
+let calCache=[];
+let onlineReady=false;
+let syncing=false;
+function el(id){return document.getElementById(id)}
+function pad(n){return String(n).padStart(2,'0')}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parse(s){const a=String(s||'').split('-').map(Number);return new Date(a[0],a[1]-1,a[2])}
+function load(){
+  if(calCache.length) return calCache;
+  try{calCache=JSON.parse(localStorage.getItem(KEY)||'[]');return calCache}catch(e){return[]}
+}
+function save(a){calCache=a;localStorage.setItem(KEY,JSON.stringify(a))}
+function mapDb(x){return {id:x.id,name:x.name,from:x.from_date,to:x.to_date,type:x.type,note:x.note||''}}
+function mapApp(x){return {id:String(x.id),name:x.name,from_date:x.from,to_date:x.to,type:x.type||'Dovolená',note:x.note||''}}
+async function loadCloudCalendar(){
+  if(!supabaseClient)return;
+  try{
+    const {data,error}=await supabaseClient.from('calendar_events').select('*').order('from_date',{ascending:true});
+    if(error){console.warn('Supabase calendar load:', error.message);return;}
+    onlineReady=true; save((data||[]).map(mapDb)); renderCalVacations();
+  }catch(e){console.warn('Supabase calendar error:', e)}
+}
+async function upsertCloudCalendar(x){
+  if(!supabaseClient)return;
+  await supabaseClient.from('calendar_events').upsert(mapApp(x));
+}
+async function deleteCloudCalendar(id){
+  if(!supabaseClient)return;
+  await supabaseClient.from('calendar_events').delete().eq('id', String(id));
+}
+async function clearCloudCalendar(){
+  if(!supabaseClient)return;
+  await supabaseClient.from('calendar_events').delete().neq('id','');
+}
+function subscribeCalendar(){
+  if(!supabaseClient)return;
+  supabaseClient.channel('calendar_live_changes')
+    .on('postgres_changes',{event:'*',schema:'public',table:'calendar_events'},()=>loadCloudCalendar())
+    .subscribe();
+}
+function esc(s){return String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function inRange(day,x){return day>=x.from && day<=x.to}
+function overlapMonth(x){const first=iso(new Date(calMonthDate.getFullYear(),calMonthDate.getMonth(),1));const last=iso(new Date(calMonthDate.getFullYear(),calMonthDate.getMonth()+1,0));return x.to>=first && x.from<=last}
+function cls(type){type=String(type||'').toLowerCase(); if(type.includes('nemoc'))return ' nemoc'; if(type.includes('volno'))return ' volno'; return ''}
+window.renderCalVacations=function(){
+  if(!el('calGrid'))return;
+  const q=(el('calSearch').value||'').trim().toUpperCase();
+  const data=load().filter(x=>!q || x.name.toUpperCase().includes(q));
+  el('calMonth').textContent=calMonthDate.toLocaleDateString('cs-CZ',{month:'long',year:'numeric'}).toUpperCase();
+  el('calCount').textContent='Záznamů: '+data.filter(overlapMonth).length;
+  const dows=['Po','Út','St','Čt','Pá','So','Ne'];
+  let html=dows.map(d=>'<div class="cal-dow">'+d+'</div>').join('');
+  const first=new Date(calMonthDate.getFullYear(),calMonthDate.getMonth(),1); const shift=(first.getDay()+6)%7; const d=new Date(first); d.setDate(d.getDate()-shift); const today=iso(new Date());
+  for(let i=0;i<42;i++){
+    const dayIso=iso(d); const other=d.getMonth()!==calMonthDate.getMonth(); const items=data.filter(x=>inRange(dayIso,x));
+    html+='<div class="cal-day '+(other?'other':'')+(dayIso===today?' today':'')+'"><div class="cal-num">'+d.getDate()+'.</div>'+
+      items.map(x=>'<div class="cal-item'+cls(x.type)+'"><b>'+esc(x.name)+'</b><br>'+esc(x.type||'Dovolená')+(x.note?' – '+esc(x.note):'')+'</div>').join('')+'</div>';
+    d.setDate(d.getDate()+1);
+  }
+  el('calGrid').innerHTML=html;
+  const sorted=data.slice().sort((a,b)=>a.from.localeCompare(b.from)||a.name.localeCompare(b.name));
+  el('calRows').innerHTML=sorted.length?sorted.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.from+'</td><td>'+x.to+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.note)+'</td><td><button class="cal-del" type="button" data-id="'+x.id+'">Smazat</button></td></tr>').join(''):'<tr><td colspan="6" class="cal-empty">Zatím není zadaná žádná dovolená.</td></tr>';
+  document.querySelectorAll('.cal-del').forEach(b=>b.onclick=async function(){if(confirm('Smazat záznam?')){const id=String(this.dataset.id);save(load().filter(x=>String(x.id)!==id));renderCalVacations();await deleteCloudCalendar(id);}});
+}
+async function add(){
+  const name=(el('calName').value||'').trim().toUpperCase(); const from=el('calFrom').value; const to=el('calTo').value||from; const type=el('calType').value||'Dovolená'; const note=(el('calNote').value||'').trim();
+  if(!name || !from){alert('Vyplň jméno a datum OD.');return} if(parse(to)<parse(from)){alert('Datum DO nesmí být dříve než OD.');return}
+  const data=load(); const item={id:Date.now()+'_'+Math.random(),name,from,to,type,note}; data.push(item); save(data); await upsertCloudCalendar(item);
+  calMonthDate=parse(from); calMonthDate.setDate(1);
+  el('calName').value=''; el('calFrom').value=''; el('calTo').value=''; el('calNote').value='';
+  renderCalVacations();
+  await loadCloudCalendar();
+}
+function init(){
+ if(!el('calAdd'))return;
+ el('calAdd').onclick=add; el('calSearch').oninput=renderCalVacations; el('calPrev').onclick=function(){calMonthDate.setMonth(calMonthDate.getMonth()-1);renderCalVacations()}; el('calNext').onclick=function(){calMonthDate.setMonth(calMonthDate.getMonth()+1);renderCalVacations()}; el('calToday').onclick=function(){calMonthDate=new Date();calMonthDate.setDate(1);renderCalVacations()}; el('calClear').onclick=async function(){if(confirm('Smazat všechny záznamy dovolených?')){save([]);renderCalVacations();await clearCloudCalendar();}};
+ renderCalVacations();
+ subscribeCalendar();
+ loadCloudCalendar();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script>
+(function(){
+const LIVE_TABLE='live_test';
+function st(t,ok){const s=document.getElementById('onlineStatus'); if(s){s.textContent=t; s.style.color=ok?'#009640':'#b00020';}}
+function last(t){const e=document.getElementById('onlineLast'); if(e)e.textContent=t;}
+async function onlineCheck(){
+  try{
+    if(!window.supabaseClient && typeof supabaseClient==='undefined'){st('knihovna Supabase není načtená',false);return;}
+    const client = typeof supabaseClient!=='undefined' ? supabaseClient : window.supabaseClient;
+    if(!client){st('Supabase client není vytvořený',false);return;}
+    const id='test_'+Date.now();
+    const {error}=await client.from(LIVE_TABLE).insert({id:id,text:'online test '+new Date().toLocaleString('cs-CZ')});
+    if(error){st('CHYBA: '+error.message,false);return;}
+    st('ONLINE funguje',true);
+    last('Test uložen: '+new Date().toLocaleTimeString('cs-CZ'));
+  }catch(e){st('CHYBA: '+(e.message||e),false);}
+}
+function subscribeTest(){
+  try{
+    const client = typeof supabaseClient!=='undefined' ? supabaseClient : null;
+    if(!client)return;
+    client.channel('live_test_watch')
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:LIVE_TABLE},payload=>{
+        st('ONLINE funguje — přišla změna z jiného okna',true);
+        last('Poslední změna: '+(payload.new && payload.new.text ? payload.new.text : new Date().toLocaleTimeString('cs-CZ')));
+      })
+      .subscribe((status)=>{ if(status==='SUBSCRIBED') st('Realtime připojeno',true); });
+  }catch(e){}
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  const b=document.getElementById('onlineTestBtn'); if(b)b.onclick=onlineCheck;
+  subscribeTest();
+  setTimeout(onlineCheck,800);
+});
+})();
+</script>
+
+<script>
+const tabs=[...document.querySelectorAll('.tab')];
+const panels=[...document.querySelectorAll('.panel')];
+function openTab(id){
+  tabs.forEach(b=>b.classList.toggle('active', b.dataset.target===id));
+  panels.forEach(p=>p.classList.toggle('active', p.id===id));
+  localStorage.setItem('loxxess_one_site_active_tab', id);
+}
+tabs.forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.target)));
+const saved=localStorage.getItem('loxxess_one_site_active_tab');
+if(saved && document.getElementById(saved)) openTab(saved);
+</script>
+
+</div>
+<script>
+function checkLogin(){
+ if(document.getElementById('pw').value==='wea2026'){
+   document.getElementById('loginScreen').style.display='none';
+   document.getElementById('siteContent').style.display='block';
+ } else {
+   alert('Nesprávné heslo');
+ }
+}
+</script>
+</body>
+</html>
